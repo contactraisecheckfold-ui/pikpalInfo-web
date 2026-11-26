@@ -344,9 +344,9 @@
   "342": "查看你的牌局與空位",
   "343": "管理座位與預約",
   "344": "英文版 App 截圖，使用範例或示範牌局。畫面可能因版本而異。",
-  "345": "取得 iPhone 版 Player（TestFlight）",
-  "346": "取得 iPhone 版 Provider（TestFlight）",
+  "345": "從 App Store 下載 Player",
+  "346": "從 App Store 下載 Provider",
   "347": "加入 Player Android 測試",
   "348": "加入 Provider Android 測試",
-  "349": "iPhone 測試版需要 TestFlight。Player 與 Provider 的 Android 測試均需要報名。"
+  "349": "Player 與 Provider 已於 App Store 上架，支援 iPhone 和 iPad。Android 測試需要報名。"
 }
