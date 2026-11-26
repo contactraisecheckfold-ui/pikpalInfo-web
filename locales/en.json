@@ -347,6 +347,6 @@
   "345": "Get Player on the App Store",
   "346": "Get Provider on the App Store",
   "347": "Join Player Android testing",
-  "348": "Join Provider Android testing",
-  "349": "Player and Provider are available on the App Store for iPhone and iPad. Android testing requires enrollment."
+  "348": "Android Provider · Unavailable",
+  "349": "Player is available for iOS and Android. Provider is available on iOS only (iPhone and iPad)."
 }

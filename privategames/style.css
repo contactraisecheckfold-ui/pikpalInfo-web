@@ -46,3 +46,6 @@ footer { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid #45647
 .app-downloads { margin-block: 24px; }
 .app-downloads .button { font-size: 14px; }
 .download-note { font-size: 14px; margin-block: 24px 0; }
+
+.button:disabled { opacity: .5; cursor: not-allowed; border: 0; font-family: inherit; }
+.button:disabled:hover { background: var(--glass-surface); }

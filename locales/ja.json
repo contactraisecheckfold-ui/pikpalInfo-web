@@ -347,6 +347,6 @@
   "345": "App StoreでPlayerをダウンロード",
   "346": "App StoreでProviderをダウンロード",
   "347": "Android版Playerのテストに参加",
-  "348": "Android版Providerのテストに参加",
-  "349": "PlayerとProviderはiPhone・iPad向けにApp Storeで配信中です。Android版のテストには登録が必要です。"
+  "348": "Android版Provider · 利用不可",
+  "349": "PlayerはiOSとAndroidに対応しています。ProviderはiOS（iPhone・iPad）限定です。"
 }
