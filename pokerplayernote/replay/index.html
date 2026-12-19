@@ -962,7 +962,7 @@
       <div class="intro">
         <div style="display:flex;align-items:center;gap:12px">
           <h1>Hand replay</h1>
-          <button class="btn" id="sound" aria-label="Mute replay"></button>
+          <button class="btn" id="sound" aria-label="Unmute replay"></button>
         </div>
         <div class="meta">
           <span data-icon="cards" id="game"></span>
@@ -1443,8 +1443,8 @@
         $("play").disabled = !last;
         if (index === last) stop();
       }
-      let audio, activeSound, soundEnabled = true;
-      try { soundEnabled = localStorage.getItem("replaySounds") !== "off"; } catch {}
+      let audio, activeSound, soundEnabled = false;
+      try { soundEnabled = localStorage.getItem("replaySounds") === "on"; } catch {}
       function soundButton() {
         const button = $("sound");
         button.replaceChildren(icon(soundEnabled ? "speaker" : "muted"));
