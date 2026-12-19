@@ -1138,6 +1138,18 @@
         $("linkError").hidden = true;
         $("share").disabled = false;
         hand = data;
+        // Older shares list awards clockwise. On a complete all-in board the
+        // final main-pot percentages identify the best hand, including ties.
+        for (const frame of data.frames) {
+          if (frame.winners.length < 2 || frame.board.length !== 5 || !frame.odds ||
+              frame.winners.some(w => w.potLabel)) continue;
+          const main = w => frame.odds[data.seats[w.seat].position] > 0;
+          if (!frame.winners.some(main)) continue;
+          frame.winners.sort((a, b) => Number(main(b)) - Number(main(a)));
+          const split = frame.winners.every(main);
+          for (const w of frame.winners)
+            w.potLabel = split ? "Split pot" : main(w) ? "Main pot" : "Side pot";
+        }
         rows = [];
         tabs = [];
         for (const [id, label] of Object.entries({
@@ -1245,7 +1257,7 @@
           seat.style.top = y + "%";
           if (f.folded.includes(i)) seat.classList.add("folded");
           if (f.actor === i) seat.classList.add("current");
-          if (winner?.seat === i) seat.classList.add("winner");
+          if (f.winners.some(w => w.seat === i)) seat.classList.add("winner");
           drawCards(cards, index >= s.reveal ? s.cards : [], 2, highlight);
           const badge = el("div", "badge"),
             name = el("div", "name");
@@ -1255,7 +1267,7 @@
           seat.append(cards, badge);
           if (s.position.startsWith("BTN")) seat.append(el("span", "dealer", "D"));
           const percent = f.odds?.[s.position];
-          if (Number.isFinite(percent))
+          if (Number.isFinite(percent) && !(winner && f.winners.length > 1))
             seat.append(el("span", "odds", (f.estimated ? "≈" : "") + Number(percent.toFixed(1)) + "%"));
           $("seats").append(seat);
           if (!winner && Number(f.bets[i]) > 0) {
@@ -1277,8 +1289,15 @@
         const decision = $("decision");
         decision.replaceChildren();
         if (winner) {
-          decision.append(winner.hand + "  ·  Net " + winner.net);
-          if (f.winners.length > 1) {
+          if (f.winners.length === 1) {
+            decision.append(winner.hand + "  ·  Net " + winner.net);
+          } else {
+            for (const w of f.winners) {
+              const line = el("div", "", [w.potLabel, seatName(hand.seats[w.seat]) + " wins " +
+                money(w.amount), w.hand, "Net " + w.net].filter(Boolean).join(" · "));
+              if (w !== winner) line.style.color = "var(--muted)";
+              decision.append(line);
+            }
             const toggle = el(
               "button",
               "btn",
