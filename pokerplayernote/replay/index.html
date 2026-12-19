@@ -571,6 +571,24 @@
       #play:hover {
         filter: brightness(1.08);
       }
+      #comparison:not(:empty) {
+        border-top: 1px solid var(--line);
+        padding: 14px clamp(12px, 3cqw, 24px) 5px;
+      }
+      #comparison p { color: var(--muted); margin: 3px 0 10px; font-size: 14px; }
+      .comparison-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .comparison-player { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .comparison-row strong { color: var(--white); font-size: 15px; }
+      .comparison-row.paid strong, .comparison-row.paid > b { color: var(--gold); }
+      .comparison-row .card { --w: clamp(20px, 6.4cqw, 34px); }
       .history {
         display: flex;
         flex-direction: column;
@@ -966,6 +984,7 @@
           </div>
           <div id="caption" class="action-caption"></div>
           <div id="decision" class="decision" aria-live="polite"></div>
+          <section id="comparison" aria-label="Showdown hands"></section>
           <div class="controls">
             <div class="stage" id="stages"></div>
             <input id="progress" type="range" min="0" value="0" aria-label="Replay step" />
@@ -1234,6 +1253,88 @@
         edge(false);
         return points;
       }
+      // Existing replay links already contain all cards revealed at showdown.
+      // Rank only those cards, leaving the recorded payouts untouched.
+      const handNames = ["High card", "One pair", "Two pair", "Three of a kind", "Straight",
+                         "Flush", "Full house", "Four of a kind", "Straight flush", "Royal flush"];
+      const rankValue = card => "23456789TJQKA".indexOf(card.slice(0, -1).replace("10", "T")) + 2;
+      function rankFive(cards) {
+        const counts = new Map();
+        for (const rank of cards.map(rankValue)) counts.set(rank, (counts.get(rank) || 0) + 1);
+        cards.sort((a, b) => counts.get(rankValue(b)) - counts.get(rankValue(a)) || rankValue(b) - rankValue(a));
+        const values = cards.map(rankValue);
+        const wheel = values.join() === "14,5,4,3,2";
+        if (wheel) {
+          cards.push(cards.shift());
+          values.push(values.shift());
+        }
+        const straight = counts.size === 5 && (wheel || values[0] - values[4] === 4);
+        const flush = cards.every(c => c.at(-1) === cards[0].at(-1));
+        const group = counts.get(values[0]);
+        let category = 0;
+        if (straight && flush) category = values[0] === 14 ? 9 : 8;
+        else if (group === 4) category = 7;
+        else if (group === 3 && counts.size === 2) category = 6;
+        else if (flush) category = 5;
+        else if (straight) category = 4;
+        else if (group === 3) category = 3;
+        else if (counts.size === 3) category = 2;
+        else if (group === 2) category = 1;
+        return {cards, category, score: values.reduce((n, value) => n * 15 + value, category)};
+      }
+      function bestFive(hole, board) {
+        const seven = [...hole, ...board];
+        let best = null;
+        for (let i = 0; i < 6; i++) {
+          for (let j = i + 1; j < 7; j++) {
+            const option = rankFive(seven.filter((_, k) => k !== i && k !== j));
+            if (!best || option.score > best.score) best = option;
+          }
+        }
+        return best;
+      }
+      function reason([first, second]) {
+        if (!first?.best) return "No known hole cards.";
+        if (!second?.best) return "Only one hand has known cards.";
+        const a = first.best, b = second.best;
+        if (a.score === b.score) return "The top hands tie on all five cards.";
+        if (a.category !== b.category)
+          return handNames[a.category] + " beats " + handNames[b.category].toLowerCase() + ".";
+        const i = a.cards.findIndex((card, k) => rankValue(card) !== rankValue(b.cards[k]));
+        const kicker = i >= ({1: 2, 2: 4, 3: 3, 7: 4}[a.category] ?? 5);
+        return (kicker ? "Kicker" : "Deciding rank") + " · " +
+          a.cards[i].slice(0, -1) + " beats " + b.cards[i].slice(0, -1) + ".";
+      }
+      function showComparison(frame) {
+        const box = $("comparison");
+        box.replaceChildren();
+        const showdown = frame.street === "Showdown" ||
+          (frame.street === "Result" && hand.frames[index - 1]?.street === "Showdown");
+        if (!showdown || frame.board.length !== 5) return;
+        const entries = [];
+        hand.seats.forEach((seat, i) => {
+          if (frame.folded.includes(i)) return;
+          const best = index >= seat.reveal && seat.cards.length === 2 ? bestFive(seat.cards, frame.board) : null;
+          entries.push({seat, best, won: frame.winners.some(w => w.seat === i)});
+        });
+        entries.sort((a, b) => (b.best?.score ?? -1) - (a.best?.score ?? -1));
+        box.append(el("h2", "", "Best five cards"), el("p", "", reason(entries)));
+        let place = 0;
+        entries.forEach(({seat, best, won}, i) => {
+          if (best && best.score !== entries[i - 1]?.best?.score) place = i + 1;
+          const row = el("div", "comparison-row" + (won ? " paid" : ""));
+          const player = el("div", "comparison-player");
+          player.append(el("strong", "", [seat.position, seat.name].filter(Boolean).join(" · ")),
+                        el("div", "", best ? handNames[best.category] : "Unknown hole cards"));
+          row.append(el("b", "", best ? "#" + place : "—"), player);
+          if (best) {
+            const cards = el("div", "cards");
+            drawCards(cards, best.cards, 5, []);
+            row.append(cards);
+          }
+          box.append(row);
+        });
+      }
       function render(target, animate = false, selected = 0) {
         const prev = animate ? hand.frames[index] : null;
         index = Math.max(0, Math.min(target, hand.frames.length - 1));
@@ -1315,6 +1416,7 @@
           decision.append(
             f.estimated ? "Estimated main pot equity · Known hands only" : "Main pot equity · Known hands only",
           );
+        showComparison(f);
         rows.forEach(({ row, label }, i) => {
           row.className = "row" + (i === index ? " active" : i > index ? " future" : "");
           row.setAttribute("aria-current", i === index ? "step" : "false");
