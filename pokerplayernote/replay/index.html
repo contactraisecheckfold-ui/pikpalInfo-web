@@ -960,7 +960,10 @@
     </p>
     <main class="wrap" id="viewer">
       <div class="intro">
-        <h1>Hand replay</h1>
+        <div style="display:flex;align-items:center;gap:12px">
+          <h1>Hand replay</h1>
+          <button class="btn" id="sound" aria-label="Mute replay"></button>
+        </div>
         <div class="meta">
           <span data-icon="cards" id="game"></span>
           <span data-icon="coins" id="stakes"></span>
@@ -1047,6 +1050,8 @@
           "M19 6a7 3 0 1 1-14 0 7 3 0 1 1 14 0ZM5 6v12c0 4 14 4 14 0V6M5 10c0 4 14 4 14 0M5 14c0 4 14 4 14 0",
         players:
           "M15 21v-2a6 5 0 0 0-6-5H8a6 5 0 0 0-6 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM16 4a4 4 0 0 1 0 7m1 4q5 0 5 6",
+        speaker: "M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14",
+        muted: "M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6",
         history: "M4 4v6h6M4 10a9 9 0 1 1 .7 7M13 7v6l3 2",
         first: "M5 4v16M19 5 8 12l11 7Z",
         last: "M19 4v16M5 5l11 7-11 7Z",
@@ -1438,6 +1443,70 @@
         $("play").disabled = !last;
         if (index === last) stop();
       }
+      let audio, activeSound, soundEnabled = true;
+      try { soundEnabled = localStorage.getItem("replaySounds") !== "off"; } catch {}
+      function soundButton() {
+        const button = $("sound");
+        button.replaceChildren(icon(soundEnabled ? "speaker" : "muted"));
+        button.title = soundEnabled ? "Mute replay" : "Unmute replay";
+        button.setAttribute("aria-label", button.title);
+      }
+      function enableAudio() {
+        if (!soundEnabled) return;
+        try {
+          audio ??= new AudioContext();
+          if (audio.state !== "running") audio.resume().catch(() => {});
+        } catch { /* Playback also works in viewers without Web Audio. */ }
+      }
+      $("sound").onclick = () => {
+        soundEnabled = !soundEnabled;
+        if (!soundEnabled) activeSound?.stop();
+        else enableAudio();
+        try { localStorage.setItem("replaySounds", soundEnabled ? "on" : "off"); } catch {}
+        soundButton();
+      };
+      soundButton();
+
+      // Each pulse has an offset, frequency (zero for paper noise), duration and gain.
+      function pulses(frame, previous) {
+        if (frame.winners.length)
+          return previous?.winners.length ? [] : [[0,523,.22,.16],[.09,659,.24,.16],[.18,784,.32,.18]];
+        if (frame.street === "Result") return [];
+        const result = frame.board.length > (previous?.board.length || 0)
+          ? [[0,0,.09,.3],[.05,480,.05,.13]] : [];
+        const t = result.length ? .11 : 0, action = frame.action;
+        if (/fold/i.test(action)) result.push([t,0,.16,.35]);
+        else if (/check/i.test(action)) result.push([t,285,.07,.32],[t+.09,270,.07,.27]);
+        else if (action) {
+          const n = /all[- ]in/i.test(action) ? 7 : /rais/i.test(action) ? 4 : 2;
+          for (let i = 0; i < n; i++) result.push([t+i*.038,[1520,1890,1670][i%3],.065,.16]);
+        }
+        return result;
+      }
+      function soundFrame(i, previous) {
+        if (!soundEnabled || !audio || i <= previous) return;
+        const notes = pulses(hand.frames[i], hand.frames[previous]);
+        if (!notes.length) return;
+        const rate = audio.sampleRate;
+        const length = Math.ceil(rate * Math.max(...notes.map(([t,,d]) => t+d)));
+        const buffer = audio.createBuffer(1, length, rate);
+        const samples = buffer.getChannelData(0);
+        for (const [delay, hz, duration, gain] of notes) {
+          const start = Math.floor(delay * rate);
+          let noise = 0;
+          for (let j = 0; j < Math.floor(duration * rate); j++) {
+            const t = j / rate, phase = 2 * Math.PI * hz * t;
+            if (!hz) noise = .65 * noise + (Math.random() - .5) * .7;
+            const wave = hz ? Math.sin(phase) + .32 * Math.sin(phase * 2.41) : noise;
+            samples[start+j] += gain * Math.min(1, t*500) * Math.exp(-5*t/duration) * wave;
+          }
+        }
+        activeSound?.stop();
+        activeSound = audio.createBufferSource();
+        activeSound.buffer = buffer;
+        activeSound.connect(audio.destination);
+        activeSound.start();
+      }
       function playback() {
         const label = playing ? "Pause" : "Play";
         $("play").replaceChildren(icon(label.toLowerCase()));
@@ -1451,23 +1520,34 @@
       }
       function seek(i) {
         stop();
+        const previous = index;
         render(i, i === index + 1);
+        if (index > previous) {
+          enableAudio();
+          soundFrame(index, previous);
+        }
       }
-      function play() {
+      function play(restartingTimer = false) {
         if (playing) {
           stop();
           return;
         }
         if (index === hand.frames.length - 1) render(0);
+        enableAudio();
+        if (index === 0 && !restartingTimer) soundFrame(0, -1);
         playing = true;
         playback();
-        timer = setInterval(() => render(index + 1, true), 1600 / Number($("speed").value));
+        timer = setInterval(() => {
+          const previous = index;
+          render(index + 1, true);
+          soundFrame(index, previous);
+        }, 1600 / Number($("speed").value));
       }
-      $("play").onclick = play;
+      $("play").onclick = () => play();
       $("speed").onchange = () => {
         if (playing) {
           stop();
-          play();
+          play(true);
         }
       };
       $("progress").oninput = (e) => seek(Number(e.target.value));
