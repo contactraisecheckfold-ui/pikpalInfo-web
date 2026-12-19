@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Hand Replay · PokerNote</title>
+    <meta name="description" content="Watch a PokerNote hand in your browser, street by street, from the blinds to showdown." />
+    <meta property="og:title" content="PokerNote · Hand Replay" />
+    <meta property="og:description" content="Open this hand to replay the action at the poker table." />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101215;
+        --panel: #191c20;
+        --line: #303438;
+        --muted: #a4abb4;
+        --gold: #f4c777;
+        --mint: #77d9af;
+        --white: #f6f5f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--white);
+        font:
+          15px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--gold);
+      }
+      button {
+        cursor: pointer;
+        display: inline-flex;
+        gap: 9px;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        font-weight: 550;
+        border-radius: 9px;
+      }
+      button:hover:not(:disabled) {
+        color: var(--gold);
+        background-color: #ffffff09;
+      }
+      button:disabled {
+        opacity: 0.32;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .wrap {
+        max-width: 1380px;
+        margin: auto;
+        padding-inline: clamp(20px, 4.5vw, 70px);
+      }
+      header {
+        border-bottom: 1px solid #ffffff16;
+        background: #141619;
+      }
+      header .wrap,
+      .intro,
+      .tools,
+      .brand,
+      .meta,
+      .transport,
+      .bar,
+      .heading,
+      .stage,
+      .amount,
+      .actions {
+        display: flex;
+        align-items: center;
+      }
+      header .wrap,
+      .intro,
+      .transport,
+      .heading {
+        justify-content: space-between;
+      }
+      header .wrap {
+        height: 74px;
+      }
+      .brand {
+        font-weight: 750;
+        letter-spacing: -1px;
+        font-size: 23px;
+        gap: 9px;
+      }
+      .brand svg {
+        width: 33px;
+        height: 36px;
+        color: var(--gold);
+        fill: currentColor;
+        stroke: none;
+      }
+      .brand span {
+        color: var(--gold);
+      }
+      .tools,
+      .actions {
+        gap: 12px;
+      }
+      .btn {
+        padding: 10px 16px;
+        min-height: 42px;
+        border: 1px solid #393e43;
+        background: #202328;
+        font-size: 14px;
+      }
+      .primary,
+      .primary:hover:not(:disabled) {
+        background: var(--gold);
+        color: #211908;
+        border: none;
+      }
+      .primary:hover:not(:disabled) {
+        filter: brightness(1.09);
+      }
+      .intro {
+        margin: 28px 0 20px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 2.4vw, 36px);
+        letter-spacing: -1.2px;
+        font-weight: 650;
+      }
+      .meta {
+        gap: 14px;
+        color: #c4c9cf;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .meta span {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .meta span + span {
+        border-left: 1px solid #41454a;
+        padding-left: 14px;
+      }
+      .meta svg {
+        color: var(--muted);
+        width: 17px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(302px, 27vw, 365px);
+        gap: 22px;
+        padding-bottom: 32px;
+      }
+      .viewer,
+      .history {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .viewer {
+        min-width: 0;
+        container-type: inline-size;
+      }
+      .scene {
+        isolation: isolate;
+        position: relative;
+        height: clamp(434px, 61cqw, 615px);
+        background: radial-gradient(ellipse at center, #23312c 0, #171c1c 58%, #16191c 85%);
+      }
+      .felt {
+        position: absolute;
+        inset: 19% 10%;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at 50% 45%, #197257, #0e5845 60%, #073d34 94%);
+        box-shadow:
+          0 0 0 3px #0b1314,
+          0 0 0 5px #695738,
+          0 0 0 15px #25272a,
+          0 0 0 16px #444344,
+          0 0 0 20px #0c0d0e,
+          0 15px 36px 18px #0008,
+          inset 0 0 35px #021915ac;
+      }
+      .felt::before,
+      .felt::after {
+        content: "";
+        position: absolute;
+        border-radius: inherit;
+      }
+      .felt::before {
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+        opacity: 0.54;
+      }
+      .felt::after {
+        inset: 13px;
+        border: 1px solid #e7cf8859;
+      }
+      .table-center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: grid;
+        justify-items: center;
+        gap: clamp(7px, 1.35cqw, 14px);
+        width: max-content;
+        max-width: 53%;
+      }
+      .amount {
+        color: white;
+        font-size: clamp(14px, 2.3cqw, 23px);
+        gap: 8px;
+        line-height: 1;
+        font-weight: 700;
+        text-shadow: 0 2px 3px #0004;
+      }
+      .amount small {
+        font-size: 0.72em;
+        color: #c0ddd0;
+        font-weight: 500;
+      }
+      .chip {
+        display: inline-block;
+        position: relative;
+        background: repeating-conic-gradient(#fff3d6 0 18deg, #e1a748 18deg 45deg);
+        width: 1em;
+        height: 1em;
+        flex: none;
+        border-radius: 50%;
+        box-shadow:
+          0 2px #795125,
+          0 4px #c18b38,
+          0 6px #684622,
+          0 7px 3px #0006;
+        margin: 0 4px 5px 0;
+      }
+      .chip::after {
+        content: "";
+        position: absolute;
+        inset: 15%;
+        background: #e4ab48;
+        border-radius: 50%;
+        border: 1px solid #ffe0a3;
+      }
+      .cards {
+        display: flex;
+        justify-content: center;
+        gap: 0.47cqw;
+        align-items: center;
+      }
+      .card {
+        --w: clamp(34px, 6.45cqw, 66px);
+        width: var(--w);
+        height: calc(var(--w) * 1.4);
+        font-size: calc(var(--w) * 0.54);
+        font-weight: 750;
+        color: #17191d;
+        background: linear-gradient(135deg, #fff, #ededed);
+        border-radius: calc(var(--w) * 0.115);
+        line-height: 1.02;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: 0 3px 7px #0005;
+        letter-spacing: -0.055em;
+        padding-right: 0.04em;
+      }
+      .card b {
+        font:
+          1.12em/0.99 Georgia,
+          serif;
+        letter-spacing: 0;
+      }
+      .red {
+        color: #d42e42;
+      }
+      .empty {
+        box-shadow: none;
+        background: #063e302f;
+        border: 1.5px dashed #b7dec75c;
+      }
+      .back {
+        border: 1px solid #9197c0;
+        background:
+          repeating-linear-gradient(45deg, #ffffff20 0 1px, transparent 1px 5px),
+          repeating-linear-gradient(-45deg, #ffffff20 0 1px, transparent 1px 5px),
+          linear-gradient(135deg, #515999, #2a305e);
+        box-shadow:
+          inset 0 0 0 2px #373f78,
+          0 2px 5px #0006;
+      }
+      .card.best {
+        background: linear-gradient(150deg, #fff2c7, #fac060);
+        box-shadow:
+          0 0 0 2px #ffd982,
+          0 0 13px #ffd471aa;
+      }
+      .dim {
+        opacity: 0.54;
+      }
+      #street {
+        letter-spacing: 0.2em;
+        color: #b9decd;
+        font-size: clamp(10px, 1.4cqw, 14px);
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+      }
+      #street.win {
+        color: #ffe5ab;
+        letter-spacing: 0;
+        text-transform: none;
+        font-size: clamp(12px, 2cqw, 20px);
+      }
+      .seat {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: clamp(99px, 15.4cqw, 150px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .seat .card {
+        --w: clamp(25px, 4.3cqw, 45px);
+      }
+      .seat .cards {
+        margin-bottom: -4px;
+        gap: 2px;
+      }
+      .seat .card:first-child {
+        transform: rotate(-5deg);
+        transform-origin: bottom right;
+      }
+      .seat .card:last-child {
+        transform: rotate(5deg);
+        transform-origin: bottom left;
+      }
+      .badge {
+        position: relative;
+        background: linear-gradient(#272c31, #1c1f23);
+        border: 1px solid #474c50;
+        box-shadow: 0 4px 12px #0006;
+        border-radius: 11px;
+        text-align: center;
+        padding: 6px 4px;
+        width: 100%;
+        font-size: clamp(12px, 1.85cqw, 17px);
+        line-height: 1.26;
+      }
+      .name {
+        display: flex;
+        gap: 5px;
+        justify-content: center;
+        align-items: center;
+        font-weight: 650;
+      }
+      .name span,
+      .log-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pos {
+        font-size: 0.68em;
+        font-weight: 650;
+        color: #b7c0c8;
+        background: #ffffff10;
+        border-radius: 4px;
+        padding: 2px 4px;
+        letter-spacing: 0.02em;
+        flex: none;
+      }
+      .stack {
+        color: var(--mint);
+        font-weight: 600;
+        font-size: 0.9em;
+        margin-top: 2px;
+      }
+      .current .badge,
+      .winner .badge {
+        border-color: var(--gold);
+        box-shadow:
+          0 0 0 2px #fac6753b,
+          0 0 22px #f5ba4526;
+        background: linear-gradient(#40372a, #272421);
+      }
+      .current .pos,
+      .winner .pos {
+        background: var(--gold);
+        color: #241907;
+      }
+      .folded:not(.current) .cards {
+        opacity: 0.54;
+      }
+      .folded:not(.current) .badge {
+        color: #a0a5aa;
+        background: #1b1e21;
+        border-color: #353a3e;
+      }
+      .folded:not(.current) .stack {
+        color: #90ac9e;
+      }
+      .action-caption {
+        display: none;
+      }
+      @media (max-width: 960px) {
+        .action-caption:not(:empty) {
+          display: block;
+          text-align: center;
+          font-size: 14px;
+          color: var(--gold);
+          padding: 9px 12px;
+          overflow-wrap: anywhere;
+          border-top: 1px solid var(--line);
+        }
+      }
+      .dealer,
+      .odds {
+        position: absolute;
+        top: 10%;
+        right: -4px;
+        background: #fdfbf4;
+        color: #111;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 800;
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 2px 4px #0007;
+      }
+      .odds {
+        top: auto;
+        bottom: -13px;
+        right: auto;
+        background: var(--mint);
+        border-radius: 12px;
+        width: auto;
+        padding: 1px 7px;
+        font-size: 12px;
+      }
+      .bet {
+        display: flex;
+        align-items: center;
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-weight: 650;
+        font-size: clamp(12px, 1.75cqw, 17px);
+        text-shadow: 0 1px 4px #0008;
+        gap: 2px;
+      }
+      .bet .chip {
+        background: repeating-conic-gradient(white 0 18deg, #d8574c 18deg 45deg);
+        box-shadow:
+          0 2px #772b26,
+          0 4px #da594d,
+          0 6px #742820;
+      }
+      .bet .chip:after {
+        background: #cd453e;
+        border-color: #ffeaea;
+      }
+      .controls {
+        padding: 18px 24px 17px;
+        border-top: 1px solid var(--line);
+      }
+      .stage {
+        justify-content: space-between;
+        gap: 7px;
+      }
+      .stage button {
+        padding: 4px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .stage button.active {
+        color: var(--gold);
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 5px;
+        margin: 16px 0 23px;
+        display: block;
+        cursor: pointer;
+        appearance: none;
+        background: linear-gradient(to right, var(--gold) var(--progress), #41454a var(--progress));
+        border-radius: 5px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 0 4px #f5c57720;
+      }
+      .transport > span,
+      .speed {
+        min-width: 74px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .speed {
+        justify-content: flex-end;
+      }
+      select {
+        border: 1px solid #3e4449;
+        background: #24282e;
+        border-radius: 8px;
+        padding: 7px;
+        color: #eee;
+        font: inherit;
+      }
+      .actions {
+        gap: clamp(4px, 2cqw, 19px);
+      }
+      .actions button {
+        width: 38px;
+        height: 39px;
+        color: #ddd;
+      }
+      .actions svg {
+        fill: currentColor;
+        stroke-width: 1.2;
+        width: 21px;
+        height: 21px;
+      }
+      .actions #play {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        color: #20190d;
+        background: var(--gold);
+        box-shadow: 0 4px 15px #0003;
+      }
+      #play:hover {
+        filter: brightness(1.08);
+      }
+      .history {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .heading {
+        padding: 20px 19px;
+        border-bottom: 1px solid var(--line);
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.45px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h2 svg {
+        color: var(--gold);
+      }
+      #count {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .log {
+        min-height: 0;
+        height: 0;
+        flex: 1;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #42484e transparent;
+        padding: 8px 11px 18px;
+      }
+      .round {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 15px 9px 8px;
+      }
+      .round::after {
+        content: "";
+        flex: 1;
+        background: var(--line);
+        height: 1px;
+      }
+      .row {
+        width: 100%;
+        justify-content: start;
+        gap: 9px;
+        padding: 10px 9px;
+        border-radius: 8px;
+        font-size: 14px;
+        min-height: 41px;
+        text-align: left;
+        font-weight: 550;
+      }
+      .row .pos {
+        font-size: 10px;
+        width: 35px;
+        text-align: center;
+      }
+      .move {
+        margin-left: auto;
+        color: #bfc5cb;
+        font-weight: 400;
+        overflow-wrap: anywhere;
+      }
+      .row .log-name {
+        max-width: 44%;
+        flex-shrink: 0;
+      }
+      .row.active {
+        background: #f4c77716;
+        box-shadow: inset 3px 0 var(--gold);
+        color: var(--gold);
+      }
+      .row.active .move {
+        color: var(--gold);
+        font-weight: 650;
+      }
+      .row.future {
+        opacity: 0.56;
+      }
+      .row strong {
+        color: var(--white);
+      }
+      .row.active strong {
+        color: inherit;
+      }
+      .decision {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        text-align: center;
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .decision:not(:empty) {
+        padding: 12px;
+        border-top: 1px solid var(--line);
+      }
+      dialog {
+        padding: 24px;
+        width: min(420px, 92vw);
+        background: var(--panel);
+        border: 1px solid #404448;
+        border-radius: 18px;
+        color: white;
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      dialog p {
+        margin: 15px 0;
+        color: #c7ccd2;
+      }
+      dialog button.btn {
+        width: 100%;
+        margin-top: 9px;
+      }
+      #close {
+        width: 32px;
+        height: 32px;
+        font-size: 24px;
+      }
+      #notice {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--white);
+        color: var(--bg);
+        padding: 12px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 22px #0006;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 961px) {
+        .history {
+          contain: size;
+        }
+        .scene {
+          height: clamp(430px, min(61cqw, 100vh - 355px), 610px);
+        }
+        .scene.crowded {
+          min-height: 530px;
+        }
+      }
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .log {
+          height: 320px;
+          flex: none;
+        }
+        .scene {
+          height: clamp(400px, 64cqw, 555px);
+        }
+        .intro {
+          margin: 20px 0 16px;
+        }
+        header .wrap {
+          height: 65px;
+        }
+      }
+      @media (max-width: 620px) {
+        .wrap {
+          padding-inline: 12px;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .tools {
+          gap: 7px;
+        }
+        .btn {
+          padding: 9px;
+          font-size: 13px;
+          gap: 5px;
+        }
+        .tools .btn svg {
+          width: 16px;
+        }
+        .intro {
+          gap: 6px;
+          display: grid;
+          margin: 14px 4px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .meta {
+          gap: 9px;
+          font-size: 12px;
+        }
+        .meta span + span {
+          padding-left: 9px;
+        }
+        .meta svg {
+          width: 14px;
+        }
+        .scene {
+          height: clamp(355px, 98cqw, 420px);
+        }
+        .scene.crowded {
+          height: 420px;
+        }
+        .felt {
+          inset: 17% 9%;
+          box-shadow:
+            0 0 0 2px #0d1313,
+            0 0 0 3px #695738,
+            0 0 0 10px #292c2e,
+            0 0 0 12px #101115,
+            inset 0 0 28px #021915ac;
+        }
+        .seat {
+          width: 22cqw;
+        }
+        .badge {
+          font-size: clamp(10px, 3.1cqw, 14px);
+          padding: 5px 1px;
+          border-radius: 8px;
+        }
+        .pos {
+          padding: 2px;
+        }
+        .name {
+          gap: 3px;
+        }
+        .dealer {
+          font-size: 10px;
+          width: 17px;
+          height: 17px;
+        }
+        .seat .card {
+          --w: clamp(21px, 6.4cqw, 30px);
+        }
+        .card {
+          --w: 8.8cqw;
+        }
+        .table-center {
+          gap: 9px;
+        }
+        .bet {
+          font-size: 11px;
+        }
+        .cards {
+          gap: 1cqw;
+        }
+        .stage button {
+          font-size: clamp(10px, 3.3cqw, 14px);
+          padding: 3px 0;
+        }
+        .controls {
+          padding: 12px;
+        }
+        .actions {
+          gap: 2px;
+        }
+        .actions button {
+          width: 9cqw;
+        }
+        .actions #play {
+          width: 12cqw;
+          height: 12cqw;
+        }
+        .transport > span,
+        .speed {
+          min-width: 14cqw;
+          font-size: 12px;
+        }
+        select {
+          padding: 5px 2px;
+        }
+        .heading {
+          padding: 14px 16px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+        .odds {
+          font-size: 10px;
+          padding: 1px 5px;
+          bottom: -10px;
+          height: 17px;
+        }
+      }
+      @media (max-width: 375px) {
+        .tools .btn svg {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .winner .badge {
+          animation: pulse 0.65s ease-out;
+        }
+        .fly {
+          animation: fly 0.42s ease-out;
+        }
+        .deal {
+          animation: deal 0.26s ease-out;
+        }
+        @keyframes pulse {
+          from {
+            box-shadow: 0 0 0 4px var(--gold);
+          }
+          to {
+            box-shadow: 0 0 0 16px transparent;
+          }
+        }
+        @keyframes fly {
+          from {
+            translate: var(--dx) var(--dy);
+            opacity: 0;
+          }
+          to {
+            translate: 0 0;
+            opacity: 1;
+          }
+        }
+        @keyframes deal {
+          from {
+            transform: translateY(-9px) rotateY(75deg);
+            opacity: 0;
+          }
+          to {
+            transform: none;
+            opacity: 1;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 40 44" aria-hidden="true">
+            <path
+              d="M20 1C16 9 1 15 1 26a10 10 0 0 0 17 7c-.6 4-3 7-6 9h16c-3-2-5.4-5-6-9a10 10 0 0 0 17-7C39 15 24 9 20 1Z"
+            />
+            <path d="M13 27V16l14 11V16" stroke="#151719" stroke-width="3" fill="none" />
+          </svg>
+          <div>
+            Poker<span>Note</span>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="open" class="btn" data-icon="open">Open hand</button>
+          <input type="file" id="file" accept=".html,.json" hidden />
+          <button class="btn primary" id="share" data-icon="share">Share</button>
+        </div>
+      </div>
+    </header>
+    <p class="wrap" id="linkError" role="alert" hidden>
+      This replay could not be opened. Ask your friend for the full link or the replay file.
+    </p>
+    <main class="wrap" id="viewer">
+      <div class="intro">
+        <h1>Hand replay</h1>
+        <div class="meta">
+          <span data-icon="cards" id="game"></span>
+          <span data-icon="coins" id="stakes"></span>
+          <span data-icon="players" id="players"></span>
+        </div>
+      </div>
+      <div class="layout">
+        <section class="viewer" aria-label="Poker table and playback">
+          <div id="scene" class="scene">
+            <div class="felt"></div>
+            <div class="table-center">
+              <div class="amount">
+                <i class="chip"></i>
+                <small>Pot</small>
+                <span id="pot"></span>
+              </div>
+              <div id="board" class="cards"></div>
+              <div id="street"></div>
+            </div>
+            <div id="seats"></div>
+          </div>
+          <div id="caption" class="action-caption"></div>
+          <div id="decision" class="decision" aria-live="polite"></div>
+          <div class="controls">
+            <div class="stage" id="stages"></div>
+            <input id="progress" type="range" min="0" value="0" aria-label="Replay step" />
+            <div class="transport">
+              <span id="step"></span>
+              <div class="actions">
+                <button id="first" data-icon="first" aria-label="First step" title="First step"></button>
+                <button id="prev" data-icon="prev" aria-label="Previous step" title="Previous (←)"></button>
+                <button id="play" aria-label="Play"></button>
+                <button id="next" data-icon="next" aria-label="Next step" title="Next (→)"></button>
+                <button id="last" data-icon="last" aria-label="Last step" title="Last step"></button>
+              </div>
+              <div class="speed">
+                <select id="speed" aria-label="Playback speed">
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2×</option>
+                  <option value="3">3×</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+        <aside class="history">
+          <div class="heading">
+            <h2 data-icon="history">Hand history</h2>
+            <span id="count"></span>
+          </div>
+          <div id="log" class="log"></div>
+        </aside>
+      </div>
+    </main>
+    <dialog id="sharebox">
+      <div class="bar">
+        <h2 style="flex: 1">Share replay</h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <p>
+        Anyone with the replay can inspect player names, actions and cards revealed at showdown. Private
+        comments are excluded.
+      </p>
+      <button id="copy" class="btn primary" data-icon="link">Copy replay link</button>
+      <button id="download" class="btn" data-icon="download">Download replay</button>
+      <p id="help">
+        Send the HTML file to a friend. They can open it in their browser or choose Open hand here.
+      </p>
+    </dialog>
+    <div hidden id="notice" role="status"></div>
+    <script type="application/json" id="hand">{"frames":[{"action":"posts SB 1","actor":4,"bets":["","","","","1",""],"board":[],"estimated":false,"folded":[],"pot":"1","stacks":["250","180","230","320","209","200"],"street":"Preflop","winners":[]},{"action":"posts BB 2","actor":5,"bets":["","","","","1","2"],"board":[],"estimated":false,"folded":[],"pot":"3","stacks":["250","180","230","320","209","198"],"street":"Preflop","winners":[]},{"action":"raises to 8","actor":0,"bets":["8","","","","1","2"],"board":[],"estimated":false,"folded":[],"pot":"11","stacks":["242","180","230","320","209","198"],"street":"Preflop","winners":[]},{"action":"folds","actor":1,"bets":["8","","","","1","2"],"board":[],"estimated":false,"folded":[1],"pot":"11","stacks":["242","180","230","320","209","198"],"street":"Preflop","winners":[]},{"action":"folds","actor":2,"bets":["8","","","","1","2"],"board":[],"estimated":false,"folded":[1,2],"pot":"11","stacks":["242","180","230","320","209","198"],"street":"Preflop","winners":[]},{"action":"calls 8","actor":3,"bets":["8","","","8","1","2"],"board":[],"estimated":false,"folded":[1,2],"pot":"19","stacks":["242","180","230","312","209","198"],"street":"Preflop","winners":[]},{"action":"folds","actor":4,"bets":["8","","","8","1","2"],"board":[],"estimated":false,"folded":[1,2,4],"pot":"19","stacks":["242","180","230","312","209","198"],"street":"Preflop","winners":[]},{"action":"calls 6","actor":5,"bets":["8","","","8","1","8"],"board":[],"estimated":false,"folded":[1,2,4],"pot":"25","stacks":["242","180","230","312","209","192"],"street":"Preflop","winners":[]},{"action":"checks","actor":5,"bets":["","","","","",""],"board":["Q♠","J♥","4♠"],"estimated":false,"folded":[1,2,4],"pot":"25","stacks":["242","180","230","312","209","192"],"street":"Flop","winners":[]},{"action":"bets 16","actor":0,"bets":["16","","","","",""],"board":["Q♠","J♥","4♠"],"estimated":false,"folded":[1,2,4],"pot":"41","stacks":["226","180","230","312","209","192"],"street":"Flop","winners":[]},{"action":"calls 16","actor":3,"bets":["16","","","16","",""],"board":["Q♠","J♥","4♠"],"estimated":false,"folded":[1,2,4],"pot":"57","stacks":["226","180","230","296","209","192"],"street":"Flop","winners":[]},{"action":"folds","actor":5,"bets":["16","","","16","",""],"board":["Q♠","J♥","4♠"],"estimated":false,"folded":[1,2,4,5],"pot":"57","stacks":["226","180","230","296","209","192"],"street":"Flop","winners":[]},{"action":"checks","actor":0,"bets":["","","","","",""],"board":["Q♠","J♥","4♠","10♦"],"estimated":false,"folded":[1,2,4,5],"pot":"57","stacks":["226","180","230","296","209","192"],"street":"Turn","winners":[]},{"action":"bets 32","actor":3,"bets":["","","","32","",""],"board":["Q♠","J♥","4♠","10♦"],"estimated":false,"folded":[1,2,4,5],"pot":"89","stacks":["226","180","230","264","209","192"],"street":"Turn","winners":[]},{"action":"calls 32","actor":0,"bets":["32","","","32","",""],"board":["Q♠","J♥","4♠","10♦"],"estimated":false,"folded":[1,2,4,5],"pot":"121","stacks":["194","180","230","264","209","192"],"street":"Turn","winners":[]},{"action":"checks","actor":0,"bets":["","","","","",""],"board":["Q♠","J♥","4♠","10♦","2♣"],"estimated":false,"folded":[1,2,4,5],"pot":"121","stacks":["194","180","230","264","209","192"],"street":"River","winners":[]},{"action":"bets 72","actor":3,"bets":["","","","72","",""],"board":["Q♠","J♥","4♠","10♦","2♣"],"estimated":false,"folded":[1,2,4,5],"pot":"193","stacks":["194","180","230","192","209","192"],"street":"River","winners":[]},{"action":"calls 72","actor":0,"bets":["72","","","72","",""],"board":["Q♠","J♥","4♠","10♦","2♣"],"estimated":false,"folded":[1,2,4,5],"pot":"265","stacks":["122","180","230","192","209","192"],"street":"River","winners":[]},{"action":"","bets":["72","","","72","",""],"board":["Q♠","J♥","4♠","10♦","2♣"],"estimated":false,"folded":[1,2,4,5],"pot":"265","stacks":["122","180","230","457","209","192"],"street":"Showdown","winners":[{"amount":"265","cards":["10♦","A♠","J♥","K♠","Q♠"],"hand":"Straight","net":"+137","seat":3}]}],"game":"Cash game","limit":"No limit","seats":[{"cards":["Q♥","Q♦"],"name":"Maya","position":"UTG","reveal":0},{"cards":[],"name":"Leo","position":"HJ","reveal":0},{"cards":[],"name":"Sofia","position":"CO","reveal":0},{"cards":["A♠","K♠"],"name":"Alex","position":"BTN","reveal":0},{"cards":[],"name":"James","position":"SB","reveal":0},{"cards":[],"name":"Nina","position":"BB","reveal":0}],"stakes":"$1/$2","start":9,"version":1}</script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const template = "<!doctype html>\n" + document.documentElement.outerHTML;
+      const icons = {
+        open: "M3 18V5h7l2 3h8v3 M3 19l3-8h16l-3 8H3Z",
+        share: "M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2",
+        cards: "M7 6h11v15H7z M4 17 2 4l11-2 M12.5 10l2.4 3.5-2.4 3.5-2.4-3.5z",
+        coins:
+          "M19 6a7 3 0 1 1-14 0 7 3 0 1 1 14 0ZM5 6v12c0 4 14 4 14 0V6M5 10c0 4 14 4 14 0M5 14c0 4 14 4 14 0",
+        players:
+          "M15 21v-2a6 5 0 0 0-6-5H8a6 5 0 0 0-6 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM16 4a4 4 0 0 1 0 7m1 4q5 0 5 6",
+        history: "M4 4v6h6M4 10a9 9 0 1 1 .7 7M13 7v6l3 2",
+        first: "M5 4v16M19 5 8 12l11 7Z",
+        last: "M19 4v16M5 5l11 7-11 7Z",
+        prev: "M11 5 2 12l9 7ZM22 5l-9 7 9 7Z",
+        next: "M2 5l9 7-9 7ZM13 5l9 7-9 7Z",
+        play: "M6 3l14 9-14 9Z",
+        pause: "M5 4h4v16H5zM15 4h4v16h-4z",
+        link: "M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3M16 14l3-3a4 4 0 0 0-6-6l-3 3",
+        download: "M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5",
+      };
+      function icon(key) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        path.setAttribute("d", icons[key]);
+        svg.append(path);
+        return svg;
+      }
+      document.querySelectorAll("[data-icon]").forEach((e) => e.prepend(icon(e.dataset.icon)));
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+      let hand,
+        index = 0,
+        playing = false,
+        timer,
+        rows = [],
+        tabs = [],
+        focusWinner = 0,
+        noticeTimer;
+      function notice(message) {
+        $("notice").textContent = message;
+        $("notice").hidden = false;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => ($("notice").hidden = true), 4200);
+      }
+      function money(value) {
+        return value === "" ? "" : (hand.stakes.includes("$") && /^[\d.]+$/.test(value) ? "$" : "") + value;
+      }
+      function seatName(s) {
+        return s.name || s.position;
+      }
+      function describe(f) {
+        if (f.action)
+          return (
+            f.action.charAt(0).toUpperCase() +
+            f.action.slice(1).replace(/(\d+(?:\.\d+)?)$/, (n, i, str) => (str[i - 1] === "$" ? n : money(n)))
+          );
+        if (f.winners.length)
+          return f.winners.map((w) => seatName(hand.seats[w.seat]) + " wins " + money(w.amount)).join(" · ");
+        return f.message || (f.board.length ? "Deal " + f.board.at(-1) : "Start hand");
+      }
+      function valid(data) {
+        const text = (v) => typeof v === "string";
+        const strings = (a) => Array.isArray(a) && a.every(text);
+        const cards = (a) => strings(a) && a.every((c) => /^(10|[2-9AJQK])[♠♥♦♣]$/.test(c));
+        const n = data?.seats?.length;
+        const seat = (i) => Number.isInteger(i) && i >= 0 && i < n;
+        return (
+          data?.version === 1 &&
+          text(data.stakes) &&
+          text(data.game) &&
+          text(data.limit) &&
+          Array.isArray(data.seats) &&
+          n >= 2 &&
+          n <= 9 &&
+          data.seats.every(
+            (s) =>
+              text(s.name) &&
+              text(s.position) &&
+              cards(s.cards) &&
+              s.cards.length <= 2 &&
+              Number.isInteger(s.reveal),
+          ) &&
+          Array.isArray(data.frames) &&
+          data.frames.length > 0 &&
+          data.frames.length <= 5000 &&
+          data.frames.every(
+            (f) =>
+              text(f.street) &&
+              text(f.action) &&
+              text(f.pot) &&
+              cards(f.board) &&
+              f.board.length <= 5 &&
+              (f.actor == null || seat(f.actor)) &&
+              strings(f.stacks) &&
+              f.stacks.length === n &&
+              strings(f.bets) &&
+              f.bets.length === n &&
+              Array.isArray(f.folded) &&
+              f.folded.every(seat) &&
+              (f.odds == null || Object.values(f.odds).every(Number.isFinite)) &&
+              Array.isArray(f.winners) &&
+              f.winners.every(
+                (w) => seat(w.seat) && text(w.amount) && text(w.hand) && text(w.net) && cards(w.cards),
+              ),
+          )
+        );
+      }
+      function load(data) {
+        if (!valid(data)) throw Error("Invalid replay");
+        stop();
+        $("viewer").hidden = false;
+        $("linkError").hidden = true;
+        $("share").disabled = false;
+        hand = data;
+        rows = [];
+        tabs = [];
+        for (const [id, label] of Object.entries({
+          game: [data.limit, "Texas Hold’em"].filter(Boolean).join(" "),
+          stakes: data.stakes || "No stakes",
+          players: data.seats.length + " players",
+        })) {
+          $(id).replaceChildren(icon($(id).dataset.icon), label);
+        }
+        $("scene").classList.toggle("crowded", data.seats.length >= 8);
+        $("stages").replaceChildren();
+        $("log").replaceChildren();
+        $("count").textContent = data.frames.length + " steps";
+        $("progress").max = data.frames.length - 1;
+        $("progress").disabled = data.frames.length === 1;
+        data.frames.forEach((f, i) => {
+          if (i === 0 || data.frames[i - 1].street !== f.street) {
+            const tab = el("button", "", f.street);
+            tab.onclick = () => seek(i);
+            tabs.push(tab);
+            $("stages").append(tab);
+            $("log").append(el("div", "round", f.street));
+          }
+          const row = el("button", "row");
+          row.onclick = () => seek(i);
+          const s = data.seats[f.actor];
+          if (s) row.append(el("span", "pos", s.position), el("span", "log-name", seatName(s)));
+          const label = el("span", "move");
+          row.append(label);
+          rows.push({ row, label });
+          $("log").append(row);
+        });
+        render(Number.isInteger(data.start) ? data.start : 0);
+      }
+      function drawCards(parent, values, count, highlight, previous) {
+        parent.replaceChildren();
+        for (let i = 0; i < count; i++) {
+          const c = values[i],
+            item = el("div", "card");
+          if (c) {
+            const suit = c.slice(-1),
+              best = highlight.includes(c);
+            item.append(c.slice(0, -1), el("b", "", suit));
+            if ("♥♦".includes(suit)) item.classList.add("red");
+            if (highlight.length) item.classList.add(best ? "best" : "dim");
+            if (previous != null && i >= previous) item.classList.add("deal");
+            item.setAttribute("aria-label", c + (best ? ", winning hand" : ""));
+          } else {
+            item.classList.add(count === 2 ? "back" : "empty");
+            item.setAttribute("aria-label", count === 2 ? "Face down" : "Undealt");
+          }
+          parent.append(item);
+        }
+      }
+      // Clockwise top, right, bottom, left. Each tuple includes the chip landing point.
+      function locations(n) {
+        const side = n === 9 ? 2 : n >= 4 ? 1 : 0,
+          across = n - side * 2;
+        const points = [];
+        function rail(count, top) {
+          for (let i = 0; i < count; i++) {
+            const x = count === 1 ? 50 : count === 2 ? 28 + 44 * i : 21 + 29 * i;
+            const chipX = count === 3 ? 26 + 24 * i : x;
+            points.push([top ? x : 100 - x, top ? 14 : 86, top ? chipX : 100 - chipX, top ? 29 : 71]);
+          }
+        }
+        function edge(right) {
+          for (let i = 0; i < side; i++) {
+            const y = side === 1 ? 50 : 38 + 24 * i;
+            const chipX = side === 2 ? 29 : 14;
+            points.push([
+              right ? 87 : 13,
+              right ? y : 100 - y,
+              right ? 100 - chipX : chipX,
+              side === 1 ? 35 : right ? y : 100 - y,
+            ]);
+          }
+        }
+        rail(Math.ceil(across / 2), true);
+        edge(true);
+        rail(Math.floor(across / 2), false);
+        edge(false);
+        return points;
+      }
+      function render(target, animate = false, selected = 0) {
+        const prev = animate ? hand.frames[index] : null;
+        index = Math.max(0, Math.min(target, hand.frames.length - 1));
+        focusWinner = selected;
+        const f = hand.frames[index],
+          winner = f.winners[focusWinner],
+          highlight = winner?.cards || [];
+        $("pot").textContent = money(f.pot);
+        $("street").textContent = winner
+          ? seatName(hand.seats[winner.seat]) + " wins " + money(winner.amount)
+          : f.street;
+        $("street").classList.toggle("win", !!winner);
+        drawCards($("board"), f.board, 5, highlight, prev?.board.length);
+        const points = locations(hand.seats.length);
+        $("seats").replaceChildren();
+        hand.seats.forEach((s, i) => {
+          const [x, y, bx, by] = points[i],
+            seat = el("div", "seat"),
+            cards = el("div", "cards");
+          seat.style.left = x + "%";
+          seat.style.top = y + "%";
+          if (f.folded.includes(i)) seat.classList.add("folded");
+          if (f.actor === i) seat.classList.add("current");
+          if (winner?.seat === i) seat.classList.add("winner");
+          drawCards(cards, index >= s.reveal ? s.cards : [], 2, highlight);
+          const badge = el("div", "badge"),
+            name = el("div", "name");
+          name.append(el("small", "pos", s.position));
+          if (s.name) name.append(el("span", "", s.name));
+          badge.append(name, el("div", "stack", money(f.stacks[i]) || "—"));
+          seat.append(cards, badge);
+          if (s.position.startsWith("BTN")) seat.append(el("span", "dealer", "D"));
+          const percent = f.odds?.[s.position];
+          if (Number.isFinite(percent))
+            seat.append(el("span", "odds", (f.estimated ? "≈" : "") + Number(percent.toFixed(1)) + "%"));
+          $("seats").append(seat);
+          if (!winner && Number(f.bets[i]) > 0) {
+            const bet = el("div", "bet");
+            bet.append(el("i", "chip"), money(f.bets[i]));
+            bet.style.left = bx + "%";
+            bet.style.top = by + "%";
+            if (prev && f.actor === i && prev.bets[i] !== f.bets[i]) {
+              bet.style.setProperty("--dx", ((x - bx) * $("scene").offsetWidth) / 100 + "px");
+              bet.style.setProperty("--dy", ((y - by) * $("scene").offsetHeight) / 100 + "px");
+              bet.classList.add("fly");
+            }
+            $("seats").append(bet);
+          }
+        });
+        $("caption").textContent = winner
+          ? ""
+          : (f.actor == null ? "" : seatName(hand.seats[f.actor]) + " · ") + describe(f);
+        const decision = $("decision");
+        decision.replaceChildren();
+        if (winner) {
+          decision.append(winner.hand + "  ·  Net " + winner.net);
+          if (f.winners.length > 1) {
+            const toggle = el(
+              "button",
+              "btn",
+              "Next winner (" + (focusWinner + 1) + "/" + f.winners.length + ")",
+            );
+            toggle.onclick = () => {
+              stop();
+              render(index, false, (focusWinner + 1) % f.winners.length);
+            };
+            decision.append(" ", toggle);
+          }
+        }
+        if (f.message) decision.append((winner ? "\n" : "") + f.message);
+        if (f.odds && !winner)
+          decision.append(
+            f.estimated ? "Estimated main pot equity · Known hands only" : "Main pot equity · Known hands only",
+          );
+        rows.forEach(({ row, label }, i) => {
+          row.className = "row" + (i === index ? " active" : i > index ? " future" : "");
+          row.setAttribute("aria-current", i === index ? "step" : "false");
+          const frame = hand.frames[i];
+          label.textContent = i > index && (frame.winners.length || !frame.action) ? "…" : describe(frame);
+        });
+        const log = $("log"),
+          active = rows[index].row;
+        const offset = active.getBoundingClientRect().top - log.getBoundingClientRect().top;
+        if (offset < 0 || offset + active.offsetHeight > log.clientHeight)
+          log.scrollTop += offset - log.clientHeight * (log.clientHeight > 400 ? 0.65 : 0.22);
+        tabs.forEach((t) => t.classList.toggle("active", t.textContent === f.street));
+        const last = hand.frames.length - 1;
+        $("progress").value = index;
+        $("progress").style.setProperty("--progress", (last ? (100 * index) / last : 100) + "%");
+        $("step").textContent = index + 1 + " / " + (last + 1);
+        $("first").disabled = $("prev").disabled = index === 0;
+        $("last").disabled = $("next").disabled = index === last;
+        $("play").disabled = !last;
+        if (index === last) stop();
+      }
+      function playback() {
+        const label = playing ? "Pause" : "Play";
+        $("play").replaceChildren(icon(label.toLowerCase()));
+        $("play").setAttribute("aria-label", label);
+        $("play").title = label + " (Space)";
+      }
+      function stop() {
+        clearInterval(timer);
+        playing = false;
+        playback();
+      }
+      function seek(i) {
+        stop();
+        render(i, i === index + 1);
+      }
+      function play() {
+        if (playing) {
+          stop();
+          return;
+        }
+        if (index === hand.frames.length - 1) render(0);
+        playing = true;
+        playback();
+        timer = setInterval(() => render(index + 1, true), 1600 / Number($("speed").value));
+      }
+      $("play").onclick = play;
+      $("speed").onchange = () => {
+        if (playing) {
+          stop();
+          play();
+        }
+      };
+      $("progress").oninput = (e) => seek(Number(e.target.value));
+      $("first").onclick = () => seek(0);
+      $("prev").onclick = () => seek(index - 1);
+      $("next").onclick = () => seek(index + 1);
+      $("last").onclick = () => seek(hand.frames.length - 1);
+      document.addEventListener("keydown", (e) => {
+        if (!hand || $("sharebox").open || e.target.matches("input,select") || e.ctrlKey || e.altKey || e.metaKey)
+          return;
+        if (e.key === "ArrowRight") seek(index + 1);
+        else if (e.key === "ArrowLeft") seek(index - 1);
+        else if (e.code === "Space" && !e.target.matches("button")) play();
+        else return;
+        e.preventDefault();
+      });
+      $("open").onclick = () => {
+        stop();
+        $("file").click();
+      };
+      $("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        try {
+          if (file.size > 5000000) throw Error();
+          const text = await file.text();
+          const match = text.match(/<script type="application\/json" id="hand">([^<]*)<\/script>/);
+          load(JSON.parse(match ? match[1] : text));
+          if (location.hash) history.replaceState(null, "", location.pathname);
+        } catch {
+          notice("Choose a PokerNote replay HTML or JSON file.");
+        }
+      };
+      $("share").onclick = () => {
+        stop();
+        $("sharebox").showModal();
+      };
+      $("close").onclick = () => $("sharebox").close();
+      function payload() {
+        return JSON.stringify({ ...hand, start: 0 }).replaceAll("<", "\\u003c");
+      }
+      $("download").onclick = () => {
+        const html = template.replace(
+          /(<script type="application\/json" id="hand">)[^<]*/,
+          (_, tag) => tag + payload(),
+        );
+        const link = el("a", "");
+        link.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+        link.download = "PokerNote-Replay.html";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        $("sharebox").close();
+      };
+      const hosted =
+        ["https:", "http:"].includes(location.protocol) &&
+        !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+      $("copy").hidden = !hosted || !window.CompressionStream || !navigator.clipboard;
+      async function replayLink() {
+        const stream = new Blob([payload()]).stream().pipeThrough(new CompressionStream("gzip"));
+        const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        if (bytes.length > 24000) throw Error();
+        const hash = btoa(String.fromCharCode(...bytes))
+          .replaceAll("+", "-")
+          .replaceAll("/", "_")
+          .replace(/=+$/, "");
+        return location.origin + location.pathname + "#hand=" + hash;
+      }
+      $("copy").onclick = async () => {
+        try {
+          // Start the clipboard operation during the tap, before async compression.
+          if (window.ClipboardItem && navigator.clipboard.write) {
+            const text = replayLink().then(url => new Blob([url], { type: "text/plain" }));
+            await navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]);
+          } else {
+            await navigator.clipboard.writeText(await replayLink());
+          }
+          $("sharebox").close();
+          notice("Replay link copied");
+        } catch {
+          $("help").textContent = "Couldn’t copy the link. Download the replay file to share it.";
+        }
+      };
+      async function start() {
+        if (location.hash.startsWith("#hand=")) {
+          try {
+            const input = location.hash.slice(6);
+            if (input.length > 32000) throw Error();
+            const bytes = Uint8Array.from(atob(input.replaceAll("-", "+").replaceAll("_", "/")), (c) =>
+              c.charCodeAt(0),
+            );
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+            let length = 0;
+            const parts = [];
+            const reader = stream.getReader();
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              length += value.length;
+              if (length > 5000000) {
+                reader.cancel();
+                throw Error();
+              }
+              parts.push(value);
+            }
+            load(JSON.parse(await new Blob(parts).text()));
+            return;
+          } catch {
+            stop();
+            hand = null;
+            $("viewer").hidden = true;
+            $("linkError").hidden = false;
+            $("share").disabled = true;
+            return;
+          }
+        }
+        load(JSON.parse($("hand").textContent));
+      }
+      window.addEventListener("hashchange", start);
+      start();
+    </script>
+  </body>
+</html>
