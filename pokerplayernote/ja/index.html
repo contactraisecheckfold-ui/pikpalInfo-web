@@ -34,9 +34,9 @@
             <div class="hero-copy">
                 <p class="eyebrow">テキサスホールデムのパートナー</p>
                 <h1>相手の傾向を記録。<br><span>ハンドを再現。</span></h1>
-                <p class="intro">ボタンからレイズするのは誰？ リバーでコールするのは誰？ pokerNote なら、プレイヤーごとにメモを残し、戦績を管理して、データをバックアップできます。</p>
-                <p class="eyebrow">バージョン2.07で登場</p>
-                <p class="intro">2〜9人のハンドを記録して、リプレイのリンクを共有できます。友達はブラウザでベットの流れを追い、ショーダウンで各プレイヤーのベストハンド5枚を比較できます。</p>
+                <p class="intro">プレイヤーの特徴や戦績をメモし、2〜9人のハンドを記録できます。リプレイのリンクを共有すれば、友達もベットの流れを追い、ショーダウンで各プレイヤーの役を比較できます。</p>
+                <p class="eyebrow">バージョン2.08で登場</p>
+                <p class="intro">ハンドをJSONでバックアップしたり、NumbersやExcel用にCSVで書き出したりできます。他の記録を上書きせずにハンドだけを復元できます。</p>
                 <div class="actions"><a class="button primary" href="https://apps.apple.com/us/app/pokernote/id6471785611">App Store でダウンロード <span aria-hidden="true">↗</span></a><a class="button secondary" href="../replay/index.html">リプレイを試す</a></div>
                 <p class="device-note">App Store で無料 · 開発者 Michael Yang</p><p class="device-note">iPhone・iPad 向け · iOS 17.6 以降</p>
             </div>
@@ -80,9 +80,11 @@
                 <div class="faq-list">
                     <details><summary>プレイヤーのメモを追加するには？</summary><p>「プレイヤー」を開いて + をタップします。名前とメモを入力し、「プレイヤーを追加」をタップしてください。色の選択、お気に入りへの登録、ハンドレンジの設定もできます。</p></details>
                     <details><summary>セッションを記録するには？</summary><p>「セッション」を開いて + をタップします。バイイン、追加購入、キャッシュアウト、時間、場所などを入力してください。「すべて」「月」「年」のフィルターで記録と集計を確認できます。</p></details>
-                    <details><summary>データをバックアップ・書き出しするには？</summary><p>「機能 → バックアップと復元」を開きます。「バックアップを書き出す」で JSON を「ファイル」に保存できます。「CSV を書き出す」ではプレイヤー、セッション、場所、テーブル、席を選んで表計算用に書き出せます。</p></details>
-                    <details><summary>バックアップを復元するとどうなりますか？</summary><p>「機能 → バックアップと復元」で「バックアップを復元」を選び、JSON バックアップを指定します。内容を確認してから確定してください。復元は現在のすべてのデータを置き換え、取り消せません。現在の記録を残したい場合は、先にバックアップを書き出してください。CSV ファイルでは復元できません。</p></details>
-                    <details><summary>メモは端末間で同期されますか？</summary><p>記録は端末内に保存され、自動クラウド同期はありません。別のコピーを残したり、他の端末で復元したりするには JSON バックアップを書き出してください。復元すると、復元先の端末の現在のデータが置き換わります。</p></details>
+                    <details><summary>2.08でハンドをバックアップ・書き出しするには？</summary><p>「Hands」で＋の横にあるドライブのアイコンをタップします。復元用には「Back Up Hands (JSON)」、表計算用には「Export Hands (CSV)」を選びます。どちらにもプレイヤー名、非表示のカード、非公開メモが含まれます。共有前に内容をご確認ください。</p></details>
+                    <details><summary>2.08でハンドだけを復元できますか？</summary><p>はい。「Hands」でドライブのアイコンをタップし、「Restore Hands」を選びます。ハンドのみ、または全データのJSONバックアップを選び、件数を確認して復元します。完全に一致するハンドはスキップされ、編集済みのハンドは別に保存されます。既存の記録は変更されません。</p></details>
+                    <details><summary>データをバックアップ・書き出しするには？</summary><p>「Function」→「Backup &amp; Restore」を開きます。「Export Backup」で全データをJSONに保存できます。「Export CSV」ではハンドやセッションなどの項目を選んで表計算用に書き出せます。</p></details>
+                    <details><summary>全データのバックアップを復元するとどうなりますか？</summary><p>「機能 → バックアップと復元」で「バックアップを復元」を選び、JSON バックアップを指定します。内容を確認してから確定してください。復元は現在のすべてのデータを置き換え、取り消せません。現在の記録を残したい場合は、先にバックアップを書き出してください。CSV ファイルでは復元できません。</p></details>
+                    <details><summary>メモは端末間で同期されますか？</summary><p>記録は端末内に保存され、クラウドには自動同期されません。別の端末へ移すには、JSONバックアップを作成してファイルを転送してください。</p></details>
                     <details><summary>アプリの対応言語は？</summary><p>アプリは英語、スペイン語、繁体字中国語、簡体字中国語に対応しています。フランス語と日本語はウェブサイトの翻訳です。</p></details>
                     <details><summary>プライバシー情報はどこで確認できますか？</summary><p><a href="privacy/index.html">プライバシーポリシー</a></p></details>
                 </div>
