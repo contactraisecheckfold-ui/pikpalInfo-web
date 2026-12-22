@@ -234,12 +234,12 @@
   "232": ". Si vous écrivez à l’assistance, votre adresse e-mail et les informations fournies servent à répondre à votre demande. N’envoyez pas d’enregistrements privés, sauf s’ils sont nécessaires pour un problème à résoudre. La correspondance est conservée uniquement le temps nécessaire pour répondre et résoudre la demande.",
   "233": "Mises à jour",
   "234": "Cette politique peut être mise à jour lorsque le fonctionnement de l’application change. La version actuelle est disponible dans l’application et sur la page publique de confidentialité.",
-  "235": "Gardez vos notes sur les joueurs, explorez les éventails de mains, organisez vos tables et consultez vos sessions de poker avec pokerNote pour iPhone et iPad. Fonctionnalités et assistance.",
-  "236": "pokerNote — Notes, éventails de mains et sessions",
+  "235": "Prenez des notes sur les joueurs, suivez vos sessions et sauvegardez vos données avec pokerNote sur iPhone et iPad. Revivez une main de Texas Hold’em dans votre navigateur.",
+  "236": "pokerNote — Notes, sessions et rediffusion de mains",
   "237": "VOTRE CARNET DE POKER",
-  "238": "Retenez le joueur.",
-  "239": "Gardez les détails.",
-  "240": "Transformez vos observations en notes organisées. Avec pokerNote, gardez vos éventails de mains, vos compositions de table et vos sessions à portée de main.",
+  "238": "Observez la table.",
+  "239": "Revivez la main.",
+  "240": "Qui relance au bouton ? Qui paie à la rivière ? Avec pokerNote, prenez des notes sur chaque joueur, suivez vos résultats et sauvegardez vos données.",
   "241": "Découvrir pokerNote",
   "242": "Pour iPhone et iPad · iOS 17.6+",
   "243": "Icône pokerNote : un carnet, un pique, un crayon et un jeton de poker",
@@ -349,5 +349,8 @@
   "347": "Participer au test Android de Player",
   "348": "Provider Android · Indisponible",
   "349": "Player est disponible sur iOS et Android. Provider est disponible uniquement sur iOS (iPhone et iPad).",
-  "350": "Ouvrir l’application web"
+  "350": "Ouvrir l’application web",
+  "351": "À venir dans la version 2.07",
+  "352": "Enregistrez des mains de 2 à 9 joueurs et partagez un lien. Vos amis pourront suivre chaque mise et comparer les cinq meilleures cartes de chacun à l’abattage dans leur navigateur.",
+  "353": "Revoir une main"
 }

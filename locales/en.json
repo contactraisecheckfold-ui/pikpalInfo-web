@@ -234,12 +234,12 @@
   "232": ". If you email support, your email address and information you choose to send are used to respond to your request. Please do not send private recordings unless needed for an issue you want help with. Support correspondence is retained only as needed to respond and resolve the request.",
   "233": "Updates",
   "234": "This policy may be updated when app behavior changes. The current version is available in the app and on the public privacy-policy page.",
-  "235": "Keep player notes, explore hand ranges, organize tables, and review poker sessions with pokerNote for iPhone and iPad. Features and support.",
-  "236": "pokerNote — Player Notes, Ranges & Sessions",
+  "235": "Take player notes, track poker sessions, and back up your records with pokerNote for iPhone and iPad. Try an interactive Texas Hold’em hand replay in your browser.",
+  "236": "pokerNote — Player Notes, Sessions & Hand Replay",
   "237": "YOUR POKER NOTEBOOK",
-  "238": "Remember the player.",
-  "239": "Keep the details.",
-  "240": "Turn observations into organized player notes. Keep hand ranges, table lineups, and session records close at hand with pokerNote.",
+  "238": "Read the table.",
+  "239": "Replay the hand.",
+  "240": "Who raises from the button? Who calls on the river? Keep notes on each player, track your results, and back up your records with pokerNote.",
   "241": "Explore pokerNote",
   "242": "For iPhone & iPad · iOS 17.6+",
   "243": "pokerNote icon: a notebook, spade, pencil, and poker chip",
@@ -349,5 +349,8 @@
   "347": "Join Player Android testing",
   "348": "Android Provider · Unavailable",
   "349": "Player is available for iOS and Android. Provider is available on iOS only (iPhone and iPad).",
-  "350": "Open web app"
+  "350": "Open web app",
+  "351": "Coming in 2.07",
+  "352": "Record hands with 2 to 9 players and share a replay link. Friends can follow every bet and compare the best five cards at showdown in their browser.",
+  "353": "Try a hand replay"
 }
